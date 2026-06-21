@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>FocusFlow 시작하기</title>
+  <style>
+    :root {
+      --bg:      #0f0f13;
+      --bg2:     #1a1a24;
+      --card:    #22222e;
+      --accent:  #7c6bf0;
+      --accent-l:#a89af7;
+      --text:    #f0f0f5;
+      --text2:   #8888aa;
+      --border:  rgba(255,255,255,0.08);
+      --green:   #34d399;
+      --yellow:  #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, 'SF Pro Display', sans-serif;
+      font-size: 13px; height: 560px; overflow: hidden;
+      -webkit-user-select: none;
+    }
+
+    /* 타이틀바 드래그 영역 */
+    .titlebar { height: 28px; -webkit-app-region: drag; }
+
+    .container { padding: 0 32px 28px; height: calc(560px - 28px); display: flex; flex-direction: column; }
+
+    /* 헤더 */
+    .hero { text-align: center; padding: 20px 0 24px; }
+    .hero-icon { font-size: 52px; line-height: 1; margin-bottom: 12px; }
+    .hero-title { font-size: 22px; font-weight: 700; color: var(--accent-l); letter-spacing: -0.5px; margin-bottom: 6px; }
+    .hero-sub { font-size: 13px; color: var(--text2); line-height: 1.5; }
+
+    /* 스텝 카드들 */
+    .steps { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+
+    .step {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 12px 14px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 11px;
+    }
+    .step-num {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: var(--accent); color: #fff;
+      font-size: 12px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 1px;
+    }
+    .step-body { flex: 1; }
+    .step-title { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+    .step-desc { font-size: 11.5px; color: var(--text2); line-height: 1.5; }
+
+    /* 단축키 배지 */
+    .kbd {
+      display: inline-flex; align-items: center; gap: 2px;
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 5px; padding: 1px 6px;
+      font-size: 11px; color: var(--accent-l); font-weight: 600;
+      font-family: 'SF Mono', 'Menlo', monospace;
+    }
+
+    /* 메뉴바 꽉 찬 경우 안내 */
+    .tip-box {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 11px 13px; margin-top: 8px;
+      background: rgba(251,191,36,0.08);
+      border: 1px solid rgba(251,191,36,0.25);
+      border-radius: 10px;
+    }
+    .tip-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+    .tip-text { font-size: 11.5px; color: var(--text2); line-height: 1.6; }
+    .tip-text strong { color: var(--yellow); }
+
+    /* 버튼 */
+    .footer { padding-top: 16px; }
+    .start-btn {
+      width: 100%; padding: 12px;
+      background: var(--accent); color: #fff;
+      border: none; border-radius: 10px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+      letter-spacing: -0.2px;
+    }
+    .start-btn:hover { opacity: 0.88; }
+    .start-btn:active { transform: scale(0.98); }
+  </style>
+</head>
+<body>
+  <div class="titlebar"></div>
+  <div class="container">
+
+    <div class="hero">
+      <div class="hero-icon">🧠</div>
+      <div class="hero-title">FocusFlow 시작하기</div>
+      <div class="hero-sub">온디바이스 AI 집중력 관리 · 모든 데이터는 내 맥북 안에서만</div>
+    </div>
+
+    <div class="steps">
+
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <div class="step-title">메뉴바 아이콘 클릭 🌐</div>
+          <div class="step-desc">
+            화면 오른쪽 상단 메뉴바에 이모티콘 아이콘이 생겼어요.<br>
+            클릭하면 오늘 활동 대시보드가 열립니다.
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <div class="step-title">메뉴바가 꽉 찼다면? → 단축키 사용</div>
+          <div class="step-desc">
+            아이콘이 안 보이면 <span class="kbd">⌘ Shift F</span> 로 언제든 팝업을 열 수 있어요.<br>
+            뽀모도로 즉시 시작은 <span class="kbd">⌘ Shift P</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <div class="step-title">Chrome Extension도 설치하세요</div>
+          <div class="step-desc">
+            Chrome → <code style="font-size:10.5px;color:var(--accent-l)">chrome://extensions</code> → 개발자 모드 ON<br>
+            → "압축 해제된 확장 프로그램 로드" → <code style="font-size:10.5px;color:var(--accent-l)">focusflow-extension/</code> 폴더
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <div class="step-title">AI 추천 받으려면 Ollama 실행</div>
+          <div class="step-desc">
+            터미널에서 <code style="font-size:10.5px;color:var(--accent-l)">ollama serve</code> 실행 후<br>
+            팝업 AI 추천 카드의 <strong style="color:var(--accent-l)">↻ 새 추천</strong> 버튼을 누르세요.
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="tip-box">
+      <div class="tip-icon">💡</div>
+      <div class="tip-text">
+        <strong>메뉴바 아이콘 숨겨진 경우:</strong> macOS는 메뉴바가 꽉 차면 아이콘을 자동으로 숨깁니다.
+        메뉴바 오른쪽에서 <strong>Cmd를 누른 채 드래그</strong>하면 아이콘 순서를 바꿀 수 있고,
+        필요없는 아이콘을 Cmd+드래그로 메뉴바 밖으로 끌어 제거할 수 있어요.
+      </div>
+    </div>
+
+    <div class="footer">
+      <button class="start-btn" onclick="window.close()">시작하기 →</button>
+    </div>
+
+  </div>
+</body>
+</html>

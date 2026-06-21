@@ -1,0 +1,27 @@
+# Node
+node_modules/
+npm-debug.log*
+package-lock.json
+
+# Electron 빌드 결과물
+dist/
+out/
+
+# macOS
+.DS_Store
+
+# 사용자 데이터 (개인 정보 — 절대 올리면 안 됨)
+*.db
+*.sqlite
+
+# 환경변수
+.env
+.env.local
+
+# IDE / Claude Code
+.vscode/
+.idea/
+.claude/
+
+# 개발 로그
+docs/dev-report.md

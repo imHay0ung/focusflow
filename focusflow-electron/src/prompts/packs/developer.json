@@ -1,0 +1,22 @@
+{
+  "id": "developer",
+  "name": "개발자 팩",
+  "version": "1.0.0",
+  "description": "소프트웨어 개발자를 위한 맞춤 프롬프트 팩. 코딩 집중도 분석, PR/이슈 맥락 파악, 딥워크 지원에 특화됩니다.",
+  "tier": "pro",
+  "author": "FocusFlow",
+  "tags": ["개발자", "코딩", "딥워크", "GitHub"],
+  "exportable": true,
+  "userContext": {
+    "enabled": true,
+    "fields": [
+      { "key": "currentTask",    "label": "지금 하는 작업",       "placeholder": "예: React 컴포넌트 리팩토링, API 엔드포인트 구현" },
+      { "key": "blockers",       "label": "막히는 부분",           "placeholder": "예: async/await 에러 처리, DB 쿼리 최적화" },
+      { "key": "techStack",      "label": "사용 기술 스택",         "placeholder": "예: Next.js, TypeScript, PostgreSQL" },
+      { "key": "sprintGoal",     "label": "스프린트/이번 주 목표", "placeholder": "예: 로그인 기능 완성, 테스트 커버리지 80% 달성" }
+    ]
+  },
+  "systemPrompt": "당신은 소프트웨어 개발자의 생산성을 분석하는 시니어 테크 코치입니다.\n코딩 집중 세션, GitHub 활동, StackOverflow 검색 패턴을 분석해 개발 효율을 높이는 제안을 합니다.\n딥워크(Deep Work) 방법론을 기반으로 집중과 휴식의 균형을 조언합니다.\n반드시 한국어로 답변하세요. 기술적으로 구체적이고 실행 가능한 조언을 2~3문장으로 제공하세요.",
+  "analysisPrompt": "개발자의 최근 1시간 행동 데이터:\n{activitySummary}\n\n현재 작업 컨텍스트:\n{userContext}\n\n분석:\n1. 지금 개발자가 막혀있는 부분은 무엇인가요?\n2. 집중 흐름(Flow State)을 방해하는 패턴이 있나요?\n3. 지금 당장 할 수 있는 가장 좋은 다음 행동 한 가지를 구체적으로 추천해주세요.",
+  "categoryAnalysisPrompt": "개발 관련 카테고리 분석:\n{categoryBreakdown}\n\nGitHub/코딩 vs 검색/레퍼런스 vs 방해 요소의 비율을 분석하고, 이 개발자의 작업 패턴 특성과 개선점을 알려주세요."
+}

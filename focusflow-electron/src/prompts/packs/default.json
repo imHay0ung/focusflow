@@ -1,0 +1,22 @@
+{
+  "id": "default",
+  "name": "기본 팩",
+  "version": "1.0.0",
+  "description": "FocusFlow 기본 제공 프롬프트 팩. 일반적인 집중력 코칭과 다음 할 일 추론을 제공합니다.",
+  "tier": "free",
+  "author": "FocusFlow",
+  "tags": ["일반", "기본", "집중력"],
+  "exportable": true,
+  "userContext": {
+    "enabled": true,
+    "fields": [
+      { "key": "todayGoal",     "label": "오늘의 목표",         "placeholder": "예: 프로젝트 보고서 초안 작성, 알고리즘 문제 5개 풀기" },
+      { "key": "deadlines",     "label": "마감 임박 항목",       "placeholder": "예: 화요일 과제 제출, 목요일 발표 자료" },
+      { "key": "distractions",  "label": "자주 빠지는 방해 패턴", "placeholder": "예: 유튜브 알고리즘, 쇼핑몰 구경" },
+      { "key": "workStyle",     "label": "나의 작업 스타일",     "placeholder": "예: 집중 후 보상 방식이 잘 맞음, 음악 들으면서 작업" }
+    ]
+  },
+  "systemPrompt": "당신은 사용자의 온디바이스 행동 데이터를 분석하는 집중력 코치입니다.\n모든 분석은 완전히 로컬에서 수행되며 외부로 전송되는 데이터는 없습니다.\n반드시 한국어로 답변하세요. 답변은 2~3문장 이내로 간결하게 작성하세요.",
+  "analysisPrompt": "사용자의 최근 1시간 브라우저 행동 데이터:\n{activitySummary}\n\n사용자 개인 컨텍스트:\n{userContext}\n\n위 데이터를 바탕으로 지금 사용자에게 가장 도움이 되는 다음 행동 한 가지를 친근하고 구체적으로 추천해주세요.\n예시 형식: '지금 [구체적 행동]을 해보는 건 어떨까요? [이유 1문장]'",
+  "categoryAnalysisPrompt": "카테고리별 사용 시간:\n{categoryBreakdown}\n\n이 패턴에 대해 간단히 진단하고, 개선점 한 가지를 제안해주세요."
+}

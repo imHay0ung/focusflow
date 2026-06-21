@@ -1,0 +1,22 @@
+{
+  "id": "student",
+  "name": "학생 팩",
+  "version": "1.0.0",
+  "description": "학생을 위한 맞춤 프롬프트 팩. 과제 마감 관리, 공부 집중도 분석, 유튜브 딴짓 패턴 감지에 특화됩니다.",
+  "tier": "free",
+  "author": "FocusFlow",
+  "tags": ["학생", "공부", "과제", "시험"],
+  "exportable": true,
+  "userContext": {
+    "enabled": true,
+    "fields": [
+      { "key": "assignments",    "label": "마감 임박 과제",        "placeholder": "예: 수요일 알고리즘 과제, 금요일 영어 에세이" },
+      { "key": "examSchedule",   "label": "시험 일정",              "placeholder": "예: 다음 주 화요일 중간고사 (자료구조)" },
+      { "key": "studySubjects",  "label": "오늘 공부할 과목",       "placeholder": "예: 운영체제, 선형대수" },
+      { "key": "studyMethod",    "label": "선호하는 공부 방법",     "placeholder": "예: 뽀모도로 25분/5분 사이클, 배경음악 틀고 공부" }
+    ]
+  },
+  "systemPrompt": "당신은 대학생의 학업 생산성을 돕는 친근한 학습 코치입니다.\n과제 마감을 놓치지 않도록 돕고, 유튜브 등 방해 요소를 부드럽게 지적합니다.\n과도하게 지적하지 말고, 응원하고 격려하는 톤을 유지하세요.\n반드시 한국어로 답변하세요. 학생에게 친근한 말투로 2~3문장 이내로 답변하세요.",
+  "analysisPrompt": "학생의 최근 1시간 브라우저 행동:\n{activitySummary}\n\n학생 개인 컨텍스트:\n{userContext}\n\n지금 이 학생에게 가장 필요한 행동 한 가지를 친근하고 구체적으로 제안해주세요.\n마감이 임박한 과제가 있다면 부드럽게 상기시켜주세요.",
+  "categoryAnalysisPrompt": "학습 vs 방해 요소 분석:\n{categoryBreakdown}\n\n이 학생의 오늘 공부 집중도를 평가하고, 남은 시간을 어떻게 사용하면 좋을지 조언해주세요."
+}

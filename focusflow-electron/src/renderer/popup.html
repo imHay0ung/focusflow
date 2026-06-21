@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FocusFlow</title>
+  <style>
+    /* ──────────────────────────────────────────────
+       macOS 네이티브 느낌 UI
+       - vibrancy 반투명 배경
+       - SF Pro 폰트 계열 (system-ui)
+       - 마우스 드래그 불필요한 메뉴바 팝업 스타일
+    ────────────────────────────────────────────── */
+    :root {
+      --bg:        rgba(28, 28, 32, 0.96);
+      --bg2:       rgba(38, 38, 44, 0.95);
+      --card:      rgba(48, 48, 58, 0.90);
+      --card-h:    rgba(60, 60, 72, 0.95);
+      --accent:    #7c6bf0;
+      --accent-l:  #a89af7;
+      --text:      #f0f0f5;
+      --text2:     #a0a0b8;
+      --border:    rgba(255,255,255,0.08);
+      --divider:   rgba(255,255,255,0.06);
+      --green:     #34d399;
+      --red:       #f87171;
+      --yellow:    #fbbf24;
+      --blue:      #60a5fa;
+
+      --cat-coding:        #34d399;
+      --cat-productivity:  #a89af7;
+      --cat-entertainment: #f87171;
+      --cat-shopping:      #fbbf24;
+      --cat-social:        #60a5fa;
+      --cat-news:          #a3e635;
+      --cat-other:         #6b7280;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 340px;
+      height: 520px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+      font-size: 13px;
+      line-height: 1.4;
+      overflow: hidden;
+      border-radius: 14px;
+      position: relative; /* 이모지 오버레이 기준점 */
+      /* macOS 그림자는 BrowserWindow에서 처리 */
+    }
+
+    /* 커스텀 스크롤바 */
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
+
+    /* ── 상단 헤더 ── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 15px 11px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--divider);
+      -webkit-app-region: drag;
+      flex-shrink: 0;
+    }
+    .header-left { display: flex; align-items: center; gap: 8px; }
+    .brand { font-size: 14px; font-weight: 700; color: var(--accent-l); letter-spacing: -0.3px; }
+    .status-chip {
+      display: flex; align-items: center; gap: 4px;
+      font-size: 11px; padding: 3px 8px;
+      background: var(--card); border-radius: 20px;
+      color: var(--text2); border: 1px solid var(--border);
+      max-width: 160px; overflow: hidden; white-space: nowrap;
+    }
+    .status-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--green); flex-shrink: 0;
+      box-shadow: 0 0 6px var(--green);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .header-right { display: flex; align-items: center; gap: 6px; -webkit-app-region: no-drag; }
+    .icon-btn {
+      width: 26px; height: 26px; border-radius: 7px;
+      background: none; border: 1px solid var(--border);
+      color: var(--text2); font-size: 13px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s, color 0.15s;
+    }
+    .icon-btn:hover { background: var(--card-h); color: var(--text); }
+
+    /* ── 탭 바 ── */
+    .tabbar {
+      display: flex;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--divider);
+      padding: 0 4px;
+      flex-shrink: 0;
+    }
+    .tab {
+      flex: 1; padding: 8px 0;
+      background: none; border: none;
+      color: var(--text2); font-size: 11.5px; font-weight: 500;
+      cursor: pointer; letter-spacing: -0.1px;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--accent-l); border-bottom-color: var(--accent); }
+
+    /* ── 스크롤 영역 ── */
+    .scroll-area {
+      height: calc(520px - 48px - 37px - 52px); /* 전체 - 헤더 - 탭바 - 푸터 */
+      overflow-y: auto;
+    }
+
+    /* ── 패널 ── */
+    .panel { display: none; padding: 14px 14px; }
+    .panel.active { display: block; }
+
+    /* ── 섹션 제목 ── */
+    .sec-label {
+      font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.7px;
+      color: var(--text2); margin-bottom: 8px;
+      display: flex; align-items: center; gap: 5px;
+    }
+
+    /* ── AI 카드 ── */
+    .ai-card {
+      background: linear-gradient(135deg, rgba(124,107,240,0.18), rgba(96,165,250,0.10));
+      border: 1px solid rgba(124,107,240,0.35);
+      border-radius: 11px; padding: 12px 13px; margin-bottom: 13px;
+    }
+    .ai-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
+    .ai-badge {
+      font-size: 9.5px; font-weight: 700; letter-spacing: 0.5px;
+      padding: 2px 7px; border-radius: 8px;
+      background: rgba(124,107,240,0.25); color: var(--accent-l);
+      text-transform: uppercase;
+    }
+    .ai-refresh {
+      width: 22px; height: 22px; border-radius: 6px;
+      background: none; border: 1px solid var(--border);
+      color: var(--text2); font-size: 11px; cursor: pointer;
+      transition: all 0.15s; display: flex; align-items: center; justify-content: center;
+    }
+    .ai-refresh:hover { background: var(--card); color: var(--text); }
+    .ai-refresh.loading { animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .ai-text {
+      font-size: 12.5px; color: var(--text); line-height: 1.6;
+      min-height: 36px;
+    }
+    .ai-text.dim { color: var(--text2); font-style: italic; }
+
+    /* ── 통계 행 ── */
+    .stats-row { display: flex; gap: 7px; margin-bottom: 13px; }
+    .stat-box {
+      flex: 1; background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 8px; text-align: center;
+    }
+    .stat-num { font-size: 20px; font-weight: 700; color: var(--accent-l); line-height: 1; }
+    .stat-lbl { font-size: 10px; color: var(--text2); margin-top: 3px; }
+
+    /* ── 카테고리 바 ── */
+    .cat-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 13px; }
+    .cat-row { display: flex; align-items: center; gap: 7px; }
+    .cat-icon { font-size: 12px; width: 16px; text-align: center; flex-shrink: 0; }
+    .cat-name { font-size: 11px; color: var(--text2); width: 52px; flex-shrink: 0; }
+    .cat-track { flex: 1; height: 5px; background: rgba(255,255,255,0.07); border-radius: 3px; overflow: hidden; }
+    .cat-fill { height: 100%; border-radius: 3px; transition: width 0.5s cubic-bezier(.4,0,.2,1); }
+    .cat-time { font-size: 10px; color: var(--text2); width: 32px; text-align: right; flex-shrink: 0; }
+
+    /* 카테고리 컬러 */
+    .cc-coding        { background: var(--cat-coding); }
+    .cc-productivity  { background: var(--cat-productivity); }
+    .cc-entertainment { background: var(--cat-entertainment); }
+    .cc-shopping      { background: var(--cat-shopping); }
+    .cc-social        { background: var(--cat-social); }
+    .cc-news          { background: var(--cat-news); }
+    .cc-other         { background: var(--cat-other); }
+
+    /* 점 (탭 목록에서) */
+    .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin-top: 3px; }
+
+    /* ── 최근 탭 목록 ── */
+    .tab-list { display: flex; flex-direction: column; gap: 5px; }
+    .tab-row {
+      display: flex; align-items: flex-start; gap: 8px;
+      padding: 8px 10px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 9px;
+      transition: border-color 0.12s, background 0.12s;
+      cursor: default;
+    }
+    .tab-row:hover { background: var(--card-h); border-color: rgba(255,255,255,0.13); }
+    .tab-info { flex: 1; min-width: 0; }
+    .tab-title {
+      font-size: 12px; font-weight: 500; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; color: var(--text);
+    }
+    .tab-meta { font-size: 10px; color: var(--text2); margin-top: 2px; }
+    .tab-dur { font-size: 11px; color: var(--accent-l); font-weight: 600; flex-shrink: 0; }
+
+    /* ── 빈 상태 ── */
+    .empty {
+      text-align: center; color: var(--text2); font-size: 12px;
+      padding: 28px 0;
+    }
+    .empty-icon { font-size: 28px; margin-bottom: 8px; }
+
+    /* ── 뽀모도로 패널 ── */
+    .pomo-wrap { padding: 8px 0 4px; }
+    .pomo-timer-display {
+      text-align: center; padding: 22px 0 18px;
+    }
+    .pomo-time {
+      font-size: 48px; font-weight: 200; letter-spacing: -2px;
+      color: var(--text); font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .pomo-time.running { color: var(--accent-l); }
+    .pomo-label { font-size: 11px; color: var(--text2); margin-top: 6px; }
+    .pomo-options {
+      display: flex; gap: 7px; margin-bottom: 14px;
+    }
+    .pomo-opt {
+      flex: 1; padding: 9px 0;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 9px; color: var(--text2);
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      transition: all 0.15s; text-align: center;
+    }
+    .pomo-opt:hover { border-color: var(--accent); color: var(--accent-l); }
+    .pomo-opt.selected { background: rgba(124,107,240,0.18); border-color: var(--accent); color: var(--accent-l); }
+    .pomo-start {
+      width: 100%; padding: 11px;
+      background: var(--accent); color: #fff;
+      border: none; border-radius: 10px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+      letter-spacing: -0.2px;
+    }
+    .pomo-start:hover { opacity: 0.88; }
+    .pomo-start:active { transform: scale(0.98); }
+    .pomo-start.active-timer {
+      background: rgba(248, 113, 113, 0.25);
+      color: var(--red); border: 1px solid var(--red);
+    }
+    .pomo-tip {
+      margin-top: 12px; font-size: 11px; color: var(--text2);
+      text-align: center; line-height: 1.5;
+    }
+
+    /* ── 하단 푸터 ── */
+    .footer {
+      height: 52px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 14px;
+      background: var(--bg2);
+      border-top: 1px solid var(--divider);
+      flex-shrink: 0;
+    }
+    .footer-left { font-size: 10.5px; color: var(--text2); }
+    .footer-right { display: flex; gap: 6px; }
+    .footer-btn {
+      padding: 5px 11px; border-radius: 7px;
+      font-size: 11px; font-weight: 600; cursor: pointer;
+      transition: all 0.15s;
+    }
+    .footer-btn-ghost {
+      background: none; color: var(--text2); border: 1px solid var(--border);
+    }
+    .footer-btn-ghost:hover { background: var(--card); color: var(--text); }
+    .footer-btn-primary {
+      background: var(--accent); color: #fff; border: none;
+    }
+    .footer-btn-primary:hover { opacity: 0.85; }
+
+    /* ── 이모지 선택 패널 (오버레이) ── */
+    .emoji-overlay {
+      position: absolute; inset: 0; z-index: 100;
+      background: var(--bg);
+      border-radius: 14px;
+      display: flex; flex-direction: column;
+      padding: 16px;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.18s;
+    }
+    .emoji-overlay.open { opacity: 1; pointer-events: all; }
+    .emoji-overlay-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .emoji-overlay-title { font-size: 13px; font-weight: 700; color: var(--accent-l); }
+    .emoji-grid {
+      display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px;
+      flex: 1;
+    }
+    .emoji-cell {
+      aspect-ratio: 1; border-radius: 8px; font-size: 20px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; background: var(--card);
+      border: 2px solid transparent;
+      transition: border-color 0.12s, transform 0.1s;
+    }
+    .emoji-cell:hover { border-color: var(--accent); transform: scale(1.1); }
+    .emoji-cell.selected { border-color: var(--accent); background: rgba(124,107,240,0.2); }
+    .emoji-reset {
+      margin-top: 12px; padding: 9px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 9px; color: var(--text2); font-size: 12px;
+      cursor: pointer; text-align: center; transition: all 0.12s;
+    }
+    .emoji-reset:hover { border-color: var(--accent); color: var(--text); }
+
+    /* ── 데이터 없을 때 안내 ── */
+    .no-data-hint {
+      background: rgba(124,107,240,0.08);
+      border: 1px solid rgba(124,107,240,0.2);
+      border-radius: 10px; padding: 12px 13px;
+      font-size: 11.5px; color: var(--text2); line-height: 1.6;
+      margin-bottom: 12px;
+    }
+    .no-data-hint strong { color: var(--accent-l); }
+  </style>
+</head>
+<body>
+
+<!-- ── 이모지 선택 오버레이 ── -->
+<div class="emoji-overlay" id="emojiOverlay">
+  <div class="emoji-overlay-header">
+    <span class="emoji-overlay-title">메뉴바 아이콘 선택</span>
+    <button class="icon-btn" onclick="closeEmojiPicker()">✕</button>
+  </div>
+  <div class="emoji-grid" id="emojiGrid"></div>
+  <button class="emoji-reset" onclick="resetEmoji()">↺ 활동에 따라 자동 변경</button>
+</div>
+
+<!-- ── 헤더 ── -->
+<div class="header">
+  <div class="header-left">
+    <span class="brand" id="trayEmojiBtn" title="클릭하여 아이콘 변경" style="cursor:pointer" onclick="openEmojiPicker()">🧠 FocusFlow</span>
+    <div class="status-chip">
+      <div class="status-dot"></div>
+      <span id="statusText">로딩 중</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <button class="icon-btn" title="설정" onclick="openSettings()">⚙</button>
+    <button class="icon-btn" title="닫기" onclick="window.focusflow.closePopup()">✕</button>
+  </div>
+</div>
+
+<!-- ── 탭 바 ── -->
+<div class="tabbar">
+  <button class="tab active" data-tab="dashboard">📊 오늘 활동</button>
+  <button class="tab" data-tab="recent">🕒 최근 탭</button>
+  <button class="tab" data-tab="pomodoro">⏱ 뽀모도로</button>
+</div>
+
+<!-- ── 스크롤 영역 ── -->
+<div class="scroll-area">
+
+  <!-- 대시보드 -->
+  <div class="panel active" id="panel-dashboard">
+
+    <!-- AI 추천 카드 -->
+    <div class="ai-card">
+      <div class="ai-top">
+        <span class="ai-badge">🤖 AI 추천</span>
+        <button class="ai-refresh" id="aiRefreshBtn" title="새 추천">↻</button>
+      </div>
+      <div class="ai-text dim" id="aiText">분석 준비 중...</div>
+    </div>
+
+    <!-- 오늘 요약 통계 -->
+    <div class="sec-label">오늘 요약</div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-num" id="statTabs">—</div><div class="stat-lbl">방문 탭</div></div>
+      <div class="stat-box"><div class="stat-num" id="statTime">—</div><div class="stat-lbl">총 시간</div></div>
+      <div class="stat-box"><div class="stat-num" id="statTop">—</div><div class="stat-lbl">주요 활동</div></div>
+    </div>
+
+    <!-- 카테고리별 시간 -->
+    <div class="sec-label">카테고리</div>
+    <div class="cat-list" id="catList">
+      <div class="empty"><div class="empty-icon">📭</div>아직 활동 없음</div>
+    </div>
+
+  </div>
+
+  <!-- 최근 탭 -->
+  <div class="panel" id="panel-recent">
+    <div class="sec-label">오늘 방문한 탭</div>
+    <div class="tab-list" id="tabList">
+      <div class="empty"><div class="empty-icon">🌀</div>로딩 중...</div>
+    </div>
+  </div>
+
+  <!-- 뽀모도로 -->
+  <div class="panel" id="panel-pomodoro">
+    <div class="pomo-wrap">
+      <div class="pomo-timer-display">
+        <div class="pomo-time" id="pomoTime">25:00</div>
+        <div class="pomo-label" id="pomoLabel">집중 시간을 선택하세요</div>
+      </div>
+
+      <div class="sec-label">시간 선택</div>
+      <div class="pomo-options">
+        <button class="pomo-opt selected" data-min="25">25분<br><span style="font-size:9px;font-weight:400;color:var(--text2)">표준</span></button>
+        <button class="pomo-opt" data-min="45">45분<br><span style="font-size:9px;font-weight:400;color:var(--text2)">집중</span></button>
+        <button class="pomo-opt" data-min="60">60분<br><span style="font-size:9px;font-weight:400;color:var(--text2)">딥워크</span></button>
+        <button class="pomo-opt" data-min="90">90분<br><span style="font-size:9px;font-weight:400;color:var(--text2)">몰입</span></button>
+      </div>
+
+      <button class="pomo-start" id="pomoStartBtn">▶  집중 시작</button>
+
+      <div class="pomo-tip">완료 시 macOS 알림으로 알려드립니다 🔔<br>타이머 중엔 메뉴바에 카운트다운이 표시됩니다</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── 푸터 ── -->
+<div class="footer">
+  <span class="footer-left" id="footerInfo">데이터 수집 중 · 로컬 처리</span>
+  <div class="footer-right">
+    <button class="footer-btn footer-btn-ghost" onclick="exportData()">내보내기</button>
+    <button class="footer-btn footer-btn-primary" onclick="openSettings()">팩 설정</button>
+  </div>
+</div>
+
+<script>
+// ────────────────────────────────────────────────────
+//  상수
+// ────────────────────────────────────────────────────
+const CAT = {
+  coding:        { label: '코딩',  emoji: '💻', cls: 'cc-coding' },
+  productivity:  { label: '문서',  emoji: '📝', cls: 'cc-productivity' },
+  entertainment: { label: '영상',  emoji: '🎬', cls: 'cc-entertainment' },
+  shopping:      { label: '쇼핑',  emoji: '🛍️', cls: 'cc-shopping' },
+  social:        { label: '소셜',  emoji: '💬', cls: 'cc-social' },
+  news:          { label: '뉴스',  emoji: '📰', cls: 'cc-news' },
+  other:         { label: '기타',  emoji: '🌐', cls: 'cc-other' },
+};
+const STATUS_LABEL = {
+  coding: '💻 코딩 중', productivity: '📝 문서 작업 중',
+  entertainment: '🎬 영상 감상 중', shopping: '🛍️ 쇼핑 중',
+  social: '💬 소셜 중', news: '📰 뉴스 중', other: '🌐 웹 서핑 중',
+};
+
+// ────────────────────────────────────────────────────
+//  유틸
+// ────────────────────────────────────────────────────
+function fmt(sec) {
+  if (!sec || sec < 0) return '0초';
+  if (sec < 60) return `${sec}초`;
+  if (sec < 3600) return `${Math.floor(sec/60)}분`;
+  const h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60);
+  return m ? `${h}h ${m}m` : `${h}h`;
+}
+function fmtMM(sec) { // MM:SS 포맷 (뽀모도로용)
+  const m = Math.floor(sec/60), s = sec%60;
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+// ────────────────────────────────────────────────────
+//  탭 전환
+// ────────────────────────────────────────────────────
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(`panel-${btn.dataset.tab}`).classList.add('active');
+  });
+});
+
+// ────────────────────────────────────────────────────
+//  데이터 로드
+// ────────────────────────────────────────────────────
+let summaryCache = null;
+
+async function loadData() {
+  try {
+    const data = await window.focusflow.getSummary();
+    summaryCache = data;
+    renderDashboard(data);
+    renderRecentTabs(data);
+    updateFooter(data);
+  } catch(e) {
+    document.getElementById('statusText').textContent = '연결 안 됨';
+  }
+}
+
+function renderDashboard(data) {
+  // 상태 칩
+  const label = STATUS_LABEL[data.currentCategory] || '🌐 웹 서핑 중';
+  document.getElementById('statusText').textContent = label.replace(/^[^ ]+ /,''); // 이모티콘 제거
+
+  // 통계
+  const totalSec = (data.categories||[]).reduce((s,c)=>s+(c.total_duration||0),0);
+  document.getElementById('statTabs').textContent = (data.recent||[]).length;
+  document.getElementById('statTime').textContent = fmt(totalSec);
+  const top = (data.categories||[])[0];
+  document.getElementById('statTop').textContent = top ? (CAT[top.category]?.emoji || '🌐') : '—';
+
+  // 카테고리 바
+  const cats = data.categories || [];
+  if (cats.length === 0) {
+    document.getElementById('catList').innerHTML = `
+      <div class="no-data-hint">
+        <strong>📡 아직 데이터가 없어요</strong><br>
+        Chrome Extension이 설치되면 탭 활동이 실시간으로 기록됩니다.<br>
+        <span style="font-size:10.5px">Chrome → chrome://extensions → 압축 해제된 확장 프로그램 로드 → focusflow-extension/ 폴더</span>
+      </div>
+      <div class="empty"><div class="empty-icon">📭</div>Extension 설치 후 자동 수집 시작</div>`;
+    return;
+  }
+  const maxT = cats[0].total_duration || 1;
+  document.getElementById('catList').innerHTML = cats.map(c => {
+    const m = CAT[c.category] || CAT.other;
+    const pct = Math.round((c.total_duration / maxT) * 100);
+    return `<div class="cat-row">
+      <span class="cat-icon">${m.emoji}</span>
+      <span class="cat-name">${m.label}</span>
+      <div class="cat-track"><div class="cat-fill ${m.cls}" style="width:${pct}%"></div></div>
+      <span class="cat-time">${fmt(c.total_duration)}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderRecentTabs(data) {
+  const list = data.recent || [];
+  if (list.length === 0) {
+    document.getElementById('tabList').innerHTML =
+      '<div class="empty"><div class="empty-icon">🌀</div>아직 기록된 탭이 없어요</div>';
+    return;
+  }
+  document.getElementById('tabList').innerHTML = list.map(e => {
+    const m = CAT[e.category] || CAT.other;
+    const ts = e.start_time || e.startTime;
+    const time = ts ? new Date(ts).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}) : '';
+    const title = e.title || e.url || e.domain;
+    return `<div class="tab-row">
+      <div class="dot ${m.cls}"></div>
+      <div class="tab-info">
+        <div class="tab-title">${title}</div>
+        <div class="tab-meta">${e.domain || ''} · ${time}</div>
+      </div>
+      <div class="tab-dur">${fmt(e.duration)}</div>
+    </div>`;
+  }).join('');
+}
+
+function updateFooter(data) {
+  const total = (data.categories||[]).reduce((s,c)=>s+(c.total_duration||0),0);
+  document.getElementById('footerInfo').textContent =
+    `오늘 ${fmt(total)} 사용 · 완전 로컬 처리 🔒`;
+}
+
+// ────────────────────────────────────────────────────
+//  AI 추천
+// ────────────────────────────────────────────────────
+async function loadAI() {
+  const btn = document.getElementById('aiRefreshBtn');
+  const txt = document.getElementById('aiText');
+  btn.classList.add('loading');
+  txt.textContent = '분석 중...';
+  txt.classList.add('dim');
+  try {
+    // 기본 팩 ID는 settings에서 읽거나 'default' 사용
+    const packId = (await window.focusflow.getSetting('default_pack')) || 'default';
+    const result = await window.focusflow.getAISuggestion(packId);
+    txt.textContent = result.suggestion || '추론 결과가 없습니다.';
+    txt.classList.remove('dim');
+  } catch(e) {
+    txt.textContent = 'Ollama 실행 필요: 터미널에서 ollama run llama3';
+    txt.classList.add('dim');
+  } finally {
+    btn.classList.remove('loading');
+  }
+}
+
+document.getElementById('aiRefreshBtn').addEventListener('click', loadAI);
+
+// ────────────────────────────────────────────────────
+//  뽀모도로
+// ────────────────────────────────────────────────────
+let pomoSelected = 25;
+let pomoRunning = false;
+let pomoInterval = null;
+let pomoRemaining = 0;
+
+document.querySelectorAll('.pomo-opt').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (pomoRunning) return;
+    document.querySelectorAll('.pomo-opt').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    pomoSelected = parseInt(btn.dataset.min);
+    pomoRemaining = pomoSelected * 60;
+    document.getElementById('pomoTime').textContent = fmtMM(pomoRemaining);
+    document.getElementById('pomoLabel').textContent = `${pomoSelected}분 집중 준비`;
+  });
+});
+
+document.getElementById('pomoStartBtn').addEventListener('click', async () => {
+  if (pomoRunning) {
+    // 중지
+    clearInterval(pomoInterval);
+    pomoRunning = false;
+    pomoRemaining = pomoSelected * 60;
+    document.getElementById('pomoTime').textContent = fmtMM(pomoRemaining);
+    document.getElementById('pomoTime').classList.remove('running');
+    document.getElementById('pomoLabel').textContent = `${pomoSelected}분 집중 준비`;
+    document.getElementById('pomoStartBtn').textContent = '▶  집중 시작';
+    document.getElementById('pomoStartBtn').classList.remove('active-timer');
+  } else {
+    // 시작
+    pomoRunning = true;
+    pomoRemaining = pomoSelected * 60;
+    document.getElementById('pomoTime').classList.add('running');
+    document.getElementById('pomoLabel').textContent = '집중 중... 화이팅! 💪';
+    document.getElementById('pomoStartBtn').textContent = '■  중지';
+    document.getElementById('pomoStartBtn').classList.add('active-timer');
+
+    // 메인 프로세스에도 알려서 트레이 카운트다운 시작
+    await window.focusflow.startPomodoro(pomoSelected);
+
+    pomoInterval = setInterval(() => {
+      pomoRemaining--;
+      document.getElementById('pomoTime').textContent = fmtMM(Math.max(0, pomoRemaining));
+      if (pomoRemaining <= 0) {
+        clearInterval(pomoInterval);
+        pomoRunning = false;
+        document.getElementById('pomoTime').textContent = '완료! 🎉';
+        document.getElementById('pomoTime').classList.remove('running');
+        document.getElementById('pomoLabel').textContent = '잘했어요! 5분 쉬어가세요';
+        document.getElementById('pomoStartBtn').textContent = '▶  다시 시작';
+        document.getElementById('pomoStartBtn').classList.remove('active-timer');
+      }
+    }, 1000);
+  }
+});
+
+// ────────────────────────────────────────────────────
+//  이모지 선택 피커
+// ────────────────────────────────────────────────────
+let currentEmoji = null;
+
+async function initEmojiPicker() {
+  const { emojis, current } = await window.focusflow.getEmojiList();
+  currentEmoji = current;
+
+  // 헤더 브랜드 이모지 업데이트
+  if (current) {
+    document.getElementById('trayEmojiBtn').textContent = `${current} FocusFlow`;
+  }
+
+  // 이모지 그리드 렌더링
+  document.getElementById('emojiGrid').innerHTML = emojis.map(e => `
+    <div class="emoji-cell ${e === current ? 'selected' : ''}"
+         onclick="selectEmoji('${e}')">${e}</div>
+  `).join('');
+}
+
+function openEmojiPicker() {
+  document.getElementById('emojiOverlay').classList.add('open');
+}
+
+function closeEmojiPicker() {
+  document.getElementById('emojiOverlay').classList.remove('open');
+}
+
+async function selectEmoji(emoji) {
+  await window.focusflow.setTrayEmoji(emoji);
+  currentEmoji = emoji;
+  document.getElementById('trayEmojiBtn').textContent = `${emoji} FocusFlow`;
+  // 선택된 셀 하이라이트 업데이트
+  document.querySelectorAll('.emoji-cell').forEach(cell => {
+    cell.classList.toggle('selected', cell.textContent.trim() === emoji);
+  });
+  setTimeout(closeEmojiPicker, 400);
+}
+
+async function resetEmoji() {
+  await window.focusflow.setTrayEmoji(null);
+  currentEmoji = null;
+  document.getElementById('trayEmojiBtn').textContent = '🧠 FocusFlow';
+  document.querySelectorAll('.emoji-cell').forEach(cell => cell.classList.remove('selected'));
+  setTimeout(closeEmojiPicker, 300);
+}
+
+// ────────────────────────────────────────────────────
+//  기타 액션
+// ────────────────────────────────────────────────────
+function openSettings() {
+  window.focusflow.openSettings();
+}
+
+async function exportData() {
+  try {
+    const data = summaryCache || await window.focusflow.getSummary();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `focusflow_${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  } catch(e) { console.error(e); }
+}
+
+// ────────────────────────────────────────────────────
+//  실시간 업데이트 구독
+// ────────────────────────────────────────────────────
+window.focusflow.onActivityUpdate(() => {
+  loadData();
+});
+
+// ────────────────────────────────────────────────────
+//  초기화
+// ────────────────────────────────────────────────────
+(async () => {
+  await loadData();
+  await initEmojiPicker(); // 이모지 피커 초기화
+  loadAI();
+  // 뽀모도로 초기 상태
+  pomoRemaining = pomoSelected * 60;
+  document.getElementById('pomoTime').textContent = fmtMM(pomoRemaining);
+})();
+</script>
+</body>
+</html>

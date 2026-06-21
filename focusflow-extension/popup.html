@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FocusFlow</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <!-- 헤더 -->
+  <header class="header">
+    <div class="logo">
+      <span class="logo-icon">🧠</span>
+      <span class="logo-text">FocusFlow</span>
+    </div>
+    <div class="current-status" id="currentStatus">로딩 중...</div>
+  </header>
+  <!-- 데이터 소스 표시 -->
+  <div id="dataSource" style="font-size:10px;text-align:center;padding:3px 0;background:rgba(0,0,0,0.15)">연결 확인 중...</div>
+
+  <!-- 오늘 요약 섹션 -->
+  <section class="section">
+    <h2 class="section-title">오늘의 활동 요약</h2>
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card">
+        <div class="stat-value" id="totalTabs">-</div>
+        <div class="stat-label">방문 탭</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="totalTime">-</div>
+        <div class="stat-label">총 시간</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="topCategory">-</div>
+        <div class="stat-label">주요 활동</div>
+      </div>
+    </div>
+
+    <!-- 카테고리별 시간 바 -->
+    <div class="category-bars" id="categoryBars"></div>
+  </section>
+
+  <!-- 최근 방문 탭 목록 -->
+  <section class="section">
+    <h2 class="section-title">최근 방문 탭</h2>
+    <div class="tab-list" id="tabList">
+      <div class="empty-state">아직 기록된 탭이 없습니다.</div>
+    </div>
+  </section>
+
+  <!-- 푸터 액션 -->
+  <footer class="footer">
+    <button class="btn btn-secondary" id="exportBtn">📥 JSON 내보내기</button>
+    <button class="btn btn-primary" id="clearBtn">🗑 오늘 데이터 초기화</button>
+  </footer>
+</body>
+<script src="popup.js"></script>
+</html>
